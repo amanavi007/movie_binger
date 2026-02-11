@@ -10,6 +10,8 @@ type Movie = {
   releaseDate?: string;
   runtime?: number;
   genres?: string[];
+  voteAverage?: number;
+  rottenTomatoesScore?: string;
 };
 
 type CozyCarouselProps = {
@@ -180,6 +182,16 @@ export default function CozyCarousel({
                       ) : (
                         <div className="flex h-full items-center justify-center text-white/20">
                           No Poster
+                        </div>
+                      )}
+
+                      {/* Rating badge */}
+                      {movie.rottenTomatoesScore && (
+                        <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-lg bg-black/80 backdrop-blur-sm px-2.5 py-1.5 shadow-lg">
+                          <span className="text-base">🍅</span>
+                          <span className="text-sm font-semibold text-red-400">
+                            {movie.rottenTomatoesScore}
+                          </span>
                         </div>
                       )}
 
