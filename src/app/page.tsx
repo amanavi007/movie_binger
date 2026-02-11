@@ -268,8 +268,8 @@ export default function Home() {
 
       {/* Landing Page */}
       {stage === "question" && (
-        <main className="relative z-10 mx-auto max-w-6xl flex-1 overflow-hidden px-4 md:px-6">
-          <div className="glass-panel rounded-[28px] p-4 md:p-6 h-full overflow-y-auto">
+        <main className="relative z-10 mx-auto max-w-6xl flex-1 overflow-hidden px-4 md:px-6 py-4">
+          <div className="glass-panel rounded-[28px] p-4 md:p-6 max-h-full overflow-y-auto">
             <div className="flex flex-col gap-4">
               <div>
                 <p className="font-serif text-2xl text-white md:text-3xl">
@@ -403,7 +403,7 @@ export default function Home() {
                             <img
                               src={`/api/poster?path=${movie.posterPath}`}
                               alt={movie.title}
-                              className="h-60 w-full object-cover opacity-60"
+                              className="h-40 w-full object-cover opacity-60"
                             />
                           )}
                           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
