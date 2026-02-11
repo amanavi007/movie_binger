@@ -87,7 +87,27 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const mood = pickKey(searchParams.get("mood"));
   const time = searchParams.get("time");
+  const seed = searchParams.get("seed")?.trim();
   const moodConfig = MOOD_MAP[mood];
+
+  const resolveSeedMovieId = async (query: string) => {
+    const seedParams = new URLSearchParams({
+      api_key: apiKey,
+      language: "en-US",
+      include_adult: "false",
+      query,
+      page: "1",
+    });
+
+    const seedResponse = await fetch(
+      `${TMDB_BASE_URL}/search/movie?${seedParams.toString()}`,
+      { next: { revalidate: 600 } }
+    );
+
+    if (!seedResponse.ok) return null;
+    const seedData = await seedResponse.json();
+    return seedData?.results?.[0]?.id ?? null;
+  };
 
   const params = new URLSearchParams({
     api_key: apiKey,
@@ -100,7 +120,12 @@ export async function GET(req: NextRequest) {
     ...buildRuntimeFilter(time),
   });
 
-  const response = await fetch(`${TMDB_BASE_URL}/discover/movie?${params.toString()}`, {
+  const seedMovieId = seed ? await resolveSeedMovieId(seed) : null;
+  const endpoint = seedMovieId
+    ? `${TMDB_BASE_URL}/movie/${seedMovieId}/recommendations?${params.toString()}`
+    : `${TMDB_BASE_URL}/discover/movie?${params.toString()}`;
+
+  const response = await fetch(endpoint, {
     next: { revalidate: 600 },
   });
 
