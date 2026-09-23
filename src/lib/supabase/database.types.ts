@@ -214,6 +214,152 @@ export type Database = {
         }
         Relationships: []
       }
+      room_deck: {
+        Row: {
+          position: number
+          reason: string | null
+          room_id: string
+          tmdb_id: number
+        }
+        Insert: {
+          position: number
+          reason?: string | null
+          room_id: string
+          tmdb_id: number
+        }
+        Update: {
+          position?: number
+          reason?: string | null
+          room_id?: string
+          tmdb_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_deck_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_members: {
+        Row: {
+          joined_at: string
+          nickname: string
+          room_id: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          nickname: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          nickname?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_swipes: {
+        Row: {
+          room_id: string
+          tmdb_id: number
+          user_id: string
+          yes: boolean
+        }
+        Insert: {
+          room_id: string
+          tmdb_id: number
+          user_id: string
+          yes: boolean
+        }
+        Update: {
+          room_id?: string
+          tmdb_id?: number
+          user_id?: string
+          yes?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_swipes_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_votes: {
+        Row: {
+          room_id: string
+          tmdb_id: number
+          user_id: string
+        }
+        Insert: {
+          room_id: string
+          tmdb_id: number
+          user_id: string
+        }
+        Update: {
+          room_id?: string
+          tmdb_id?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_votes_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rooms: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string
+          host_id: string
+          id: string
+          settings: Json
+          status: Database["public"]["Enums"]["room_status"]
+          winner_tmdb_id: number | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at?: string
+          host_id: string
+          id?: string
+          settings?: Json
+          status?: Database["public"]["Enums"]["room_status"]
+          winner_tmdb_id?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          host_id?: string
+          id?: string
+          settings?: Json
+          status?: Database["public"]["Enums"]["room_status"]
+          winner_tmdb_id?: number | null
+        }
+        Relationships: []
+      }
       sync_outbox: {
         Row: {
           action: Database["public"]["Enums"]["outbox_action"]
@@ -306,7 +452,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      room_close_vote: { Args: { p_room_id: string }; Returns: undefined }
+      room_join: {
+        Args: { p_code: string; p_nickname: string }
+        Returns: string
+      }
+      room_progress: {
+        Args: { p_room_id: string }
+        Returns: {
+          nickname: string
+          swiped: number
+          user_id: string
+        }[]
+      }
+      room_start_vote: {
+        Args: { p_room_id: string }
+        Returns: {
+          tmdb_id: number
+          yes_count: number
+        }[]
+      }
     }
     Enums: {
       connection_status: "active" | "needs_reauth" | "disconnected"
@@ -318,6 +483,7 @@ export type Database = {
         | "watchlist_remove"
       outbox_status: "pending" | "done" | "failed"
       rec_feedback: "saved" | "dismissed" | "watched"
+      room_status: "lobby" | "swiping" | "voting" | "decided"
       sync_source: "app" | "trakt" | "simkl" | "letterboxd"
     }
     CompositeTypes: {
@@ -459,6 +625,7 @@ export const Constants = {
       ],
       outbox_status: ["pending", "done", "failed"],
       rec_feedback: ["saved", "dismissed", "watched"],
+      room_status: ["lobby", "swiping", "voting", "decided"],
       sync_source: ["app", "trakt", "simkl", "letterboxd"],
     },
   },
