@@ -10,3 +10,4 @@ export { ToastProvider, useToast, toastFromApiError } from "./Toast";
 export { Poster, tmdbImage } from "./Poster";
 export { MovieCard, formatRuntime } from "./MovieCard";
 export { ProviderList } from "./ProviderList";
+export { Marquee } from "./Marquee";

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../ui/tokens.css";
+@import "../ui/marquee.css";
 
 html {
   background: var(--color-ink);
