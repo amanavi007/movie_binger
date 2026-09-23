@@ -1,36 +1,17 @@
 import type { Metadata } from "next";
-import { Cinzel, Manrope } from "next/font/google";
+import { Bebas_Neue, Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 
-const cinzel = Cinzel({
-  variable: "--font-cinzel",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-});
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["opsz"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-bebas" });
 
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
+export const metadata: Metadata = { title: "Movie Binger" };
 
-export const metadata: Metadata = {
-  title: "Movie Binger",
-  description: "A minimal, immersive movie night picker.",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body
-        className={`${cinzel.variable} ${manrope.variable} antialiased`}
-      >
-        {children}
-      </body>
+    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${bebas.variable}`}>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }
