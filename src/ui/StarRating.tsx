@@ -15,7 +15,7 @@ const clampRating = (v: number) => Math.min(5, Math.max(0.5, v));
 
 function Star({ fill }: { fill: 0 | 0.5 | 1 }) {
   return (
-    <span className="relative inline-block h-7 w-7 text-2xl leading-7" aria-hidden="true">
+    <span className="relative inline-block h-11 w-11 text-4xl leading-[2.75rem]" aria-hidden="true">
       <span className="absolute inset-0 text-paper/20">★</span>
       <span className="absolute inset-0 overflow-hidden text-amber" style={{ width: `${fill * 100}%` }}>★</span>
     </span>
@@ -65,6 +65,7 @@ export function StarRating({ value, onChange, liked, onLikedChange, readOnly, la
         {stars.map((fill, i) => (
           <span key={i} className="relative">
             <Star fill={fill} />
+            {/* Half-star buttons: 22×44px (exception to 44px rule, fits 390px width) */}
             <button type="button" tabIndex={-1} aria-label={`Rate ${i + 0.5} stars`} onClick={() => set(i + 0.5)} className="absolute inset-y-0 left-0 w-1/2" />
             <button type="button" tabIndex={-1} aria-label={`Rate ${i + 1} stars`} onClick={() => set(i + 1)} className="absolute inset-y-0 right-0 w-1/2" />
           </span>
