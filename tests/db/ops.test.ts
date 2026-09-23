@@ -19,6 +19,17 @@ describe("ops", () => {
     expect(error).not.toBeNull();
   });
 
+  it("call_app is not callable by clients", async () => {
+    const [authenticated] = await sql<{ has_privilege: boolean }>(
+      "select has_function_privilege('authenticated', 'private.call_app(text)', 'execute') as has_privilege",
+    );
+    expect(authenticated.has_privilege).toBe(false);
+    const [anon] = await sql<{ has_privilege: boolean }>(
+      "select has_function_privilege('anon', 'private.call_app(text)', 'execute') as has_privilege",
+    );
+    expect(anon.has_privilege).toBe(false);
+  });
+
   it("merge_guest moves guest data, keeping the permanent user's row on conflict", async () => {
     const guest = await newGuest();
     const user = await newUser();

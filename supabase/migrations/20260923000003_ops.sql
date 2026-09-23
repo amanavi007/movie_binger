@@ -21,6 +21,7 @@ begin
     body := '{}'::jsonb
   );
 end $$;
+revoke execute on function private.call_app(text) from public, anon, authenticated;
 
 select cron.schedule('mb-sync', '0 */6 * * *', $$ select private.call_app('/api/integrations/cron/sync') $$);
 select cron.schedule('mb-outbox', '*/5 * * * *', $$ select private.call_app('/api/integrations/cron/outbox') $$);
