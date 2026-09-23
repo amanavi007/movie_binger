@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { admin, newGuest, newUser } from "./helpers";
+import { admin, newGuest, newUser, sql } from "./helpers";
 
 describe("core schema + RLS", () => {
   it("creates a profile for new users and marks guests", async () => {
@@ -58,5 +58,26 @@ describe("core schema + RLS", () => {
     await admin().from("movies").upsert({ tmdb_id: 43, title: "Yes" });
     const r = await a.client.from("movies").select("title").eq("tmdb_id", 43).single();
     expect(r.data?.title).toBe("Yes");
+  });
+
+  it("blocks a guest from self-upgrading is_guest but allows editing their own profile fields", async () => {
+    const g = await newGuest();
+    const forge = await g.client.from("profiles").update({ is_guest: false }).eq("id", g.id);
+    expect(forge.error).not.toBeNull();
+    const { data: unchanged } = await admin().from("profiles").select("is_guest").eq("id", g.id).single();
+    expect(unchanged?.is_guest).toBe(true);
+    const ok = await g.client.from("profiles").update({ region: "GB" }).eq("id", g.id);
+    expect(ok.error).toBeNull();
+  });
+
+  it("upgrades a guest's profile via the anonymous-upgrade trigger", async () => {
+    const g = await newGuest();
+    await sql(
+      `update auth.users set is_anonymous = false, raw_user_meta_data = '{"full_name":"Pat"}' where id = $1`,
+      [g.id],
+    );
+    const { data } = await admin().from("profiles").select("is_guest,display_name").eq("id", g.id).single();
+    expect(data?.is_guest).toBe(false);
+    expect(data?.display_name).toBe("Pat");
   });
 });

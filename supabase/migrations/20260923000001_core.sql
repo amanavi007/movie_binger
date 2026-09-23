@@ -24,6 +24,9 @@ create policy "profiles: read own" on public.profiles for select to authenticate
 create policy "profiles: update own" on public.profiles for update to authenticated
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
+revoke update on public.profiles from anon, authenticated;
+grant update (display_name, avatar_url, region, letterboxd_username) on public.profiles to authenticated;
+
 create function private.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
