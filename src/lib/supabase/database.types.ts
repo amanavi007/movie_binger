@@ -452,6 +452,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      merge_guest: {
+        Args: { p_guest: string; p_user: string }
+        Returns: undefined
+      }
       room_close_vote: { Args: { p_room_id: string }; Returns: undefined }
       room_join: {
         Args: { p_code: string; p_nickname: string }
