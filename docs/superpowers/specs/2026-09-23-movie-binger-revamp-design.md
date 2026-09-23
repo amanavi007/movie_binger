@@ -21,9 +21,9 @@ The work is split so that one agent builds the shared foundation (Wave 0), then 
 - TV shows. The app is movies only; TV items from Trakt/Simkl are ignored on import.
 - Writing to Letterboxd. There is no public API, and we will not automate the user's login.
 - The 3D scene from an earlier prototype.
-- Native mobile apps. The web app should be responsive and work well on phones.
+- Native mobile apps. The product is a mobile-first installable web app (PWA), see §3a. Wrapping it with Capacitor for the app stores is a possible later step and nothing here prevents it.
 - Social feeds and following other users.
-- Push notifications.
+- Push notifications, including web push. Possible follow-up after launch.
 
 ## 2. Stack
 
@@ -58,6 +58,27 @@ The work is split so that one agent builds the shared foundation (Wave 0), then 
 - **Colour:** a single amber accent (`#d9b27c`) and warm off-white text (`#f3e9da`).
 - **Type:** Fraunces (serif) for display text such as film titles; Inter for UI text.
 - **Motion:** slow and deliberate. Easing is 400–700 ms, and every animation respects `prefers-reduced-motion`.
+
+### 3a. Mobile-first and PWA
+
+**Why a PWA:** friends join rooms from a link with nothing to install, and the app still installs to the home screen and runs full-screen like a native app.
+
+**Layout**
+- Every screen is designed at 390 px wide first, then scaled up to desktop.
+- **Navigation:** a bottom tab bar on mobile (Tonight, Library, Rooms, Settings), and a top navigation bar at `md` widths and above.
+- **Touch targets:** at least 44 px.
+- **Swiping** (in Rooms and for Tonight's alternates):
+  - uses pointer events with velocity-based flicks and a spring-back animation
+  - uses `touch-action: pan-y` so a sideways swipe doesn't scroll the page
+  - calls `navigator.vibrate` for light haptic feedback where the browser supports it
+- `Sheet` opens as a bottom sheet with a drag handle on mobile.
+
+**PWA basics** (built in Wave 0)
+- **App manifest:** `app/manifest.ts` sets the name, `display: standalone`, `theme_color` and `background_color` to `#0b0a0d`, and maskable 192 px and 512 px icons.
+- **iOS:** an Apple touch icon, a status bar style of `black-translucent`, and safe-area insets (`env(safe-area-inset-*)`) on the shell, tab bar and full-screen marquee.
+- **Service worker:** caches the app shell and fonts. When there's no network, it shows an in-theme "The projector's off — you're offline" screen. It never caches API responses or Supabase traffic.
+- **Install prompt:** a quiet "Add to home screen" hint appears after the second visit. On iOS it shows instructions, since iOS has no automatic install prompt.
+- `viewport-fit=cover`, and 100dvh-based heights so layouts don't jump when the mobile browser bar shows and hides.
 
 ### Big moments: Neon Marquee
 
@@ -442,7 +463,7 @@ The recommender is the full implementation of `recommend()`.
 | Database | Migrations apply cleanly; RLS (user B cannot read A's ratings or connections; a member cannot read another member's swipes); match trigger; vote tiebreak; `room_progress` never leaks yes/no | Supabase local + Vitest, CI |
 | Contract | `tests/contracts/*` run against the implementation registered for each interface | CI, required to merge into `revamp/main` |
 | Integration | Trakt and Simkl import and push against recorded HTTP fixtures | CI |
-| End-to-end | Guest → tonight pick → rate → appears in library; two-browser room: create → join → swipe → match | Playwright, CI on `revamp/main` |
+| End-to-end | Guest → tonight pick → rate → appears in library; two-browser room: create → join → swipe → match. Both flows run in the desktop and mobile viewport projects. A Lighthouse PWA installability check runs on the build. | Playwright, CI on `revamp/main` |
 | Recommender eval | Fixture profiles and assertions | Run by hand only (costs money) |
 | Manual | Real Trakt, Simkl and Letterboxd accounts smoke checklist | Before demoing |
 
@@ -457,7 +478,8 @@ The recommender is the full implementation of `recommend()`.
 4. `lib/contracts` with every type from §6, the reference implementations, `registry.ts`, and `tests/contracts/`.
 5. The design system in `src/ui/` from §3, plus a `/dev/ui` page that shows every component.
 6. The app shell: root layout, `Atmosphere`, navigation, and a sign-in sheet. Add stub pages for every Wave 1 route, each rendering an `EmptyState` titled "Coming soon".
-7. Tooling: Vitest, Playwright, the ESLint import boundary rule, CI on GitHub Actions, and `.env.example`.
+7. PWA basics and the mobile shell from §3a: manifest, icons, service worker, offline screen, safe areas, and the bottom tab bar.
+8. Tooling: Vitest, Playwright (with a mobile viewport project: iPhone 15 and Pixel 7), the ESLint import boundary rule, CI on GitHub Actions, and `.env.example`.
 
 **Exit criteria:** `npm run build`, lint, unit tests, contract tests and database tests all pass. A guest can load `/` and get fallback picks.
 
