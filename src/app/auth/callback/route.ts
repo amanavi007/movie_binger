@@ -30,10 +30,22 @@ export const GET = route(async (req: Request) => {
   const guestId = verifyGuest(store.get(GUEST_COOKIE)?.value, env.appSecret());
   store.delete(GUEST_COOKIE);
   if (guestId && guestId !== data.user.id) {
-    const admin = createSupabaseAdmin();
-    const merged = await admin.rpc("merge_guest", { p_guest: guestId, p_user: data.user.id });
-    if (merged.error) console.error("guest merge failed", merged.error);
-    else await admin.auth.admin.deleteUser(guestId);
+    try {
+      const admin = createSupabaseAdmin();
+      // Only merge a cookie that still names a live anonymous user: guards against a replayed
+      // cookie pointing at an ID that was since deleted or promoted to a permanent account.
+      const guestUser = await admin.auth.admin.getUserById(guestId);
+      if (!guestUser.error && guestUser.data.user?.is_anonymous === true) {
+        const merged = await admin.rpc("merge_guest", { p_guest: guestId, p_user: data.user.id });
+        if (merged.error) console.error("guest merge failed", merged.error);
+        else {
+          const deleted = await admin.auth.admin.deleteUser(guestId);
+          if (deleted.error) console.error("guest delete failed", deleted.error);
+        }
+      }
+    } catch (e) {
+      console.error("guest merge threw", e);
+    }
   }
   return NextResponse.redirect(new URL(next, url.origin));
 });

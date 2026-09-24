@@ -9,5 +9,9 @@ describe("safeNext", () => {
     ["https://evil.com", "/"],
     ["//evil.com", "/"],
     ["/\\evil.com", "/"],
+    ["/\t/evil.com", "/"],
+    ["/\n/evil.com", "/"],
+    ["/\r/evil.com", "/"],
+    ["/\t\\evil.com", "/"],
   ])("%s -> %s", (input, out) => expect(safeNext(input)).toBe(out));
 });
