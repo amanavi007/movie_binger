@@ -457,6 +457,13 @@ export type Database = {
         Returns: undefined
       }
       room_close_vote: { Args: { p_room_id: string }; Returns: undefined }
+      room_create: {
+        Args: { p_nickname: string; p_settings: Json }
+        Returns: {
+          code: string
+          id: string
+        }[]
+      }
       room_join: {
         Args: { p_code: string; p_nickname: string }
         Returns: string

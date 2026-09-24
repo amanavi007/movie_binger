@@ -51,4 +51,29 @@ describe("ops", () => {
     const { data: w } = await admin().from("watches").select("tmdb_id").eq("user_id", user.id);
     expect(w).toEqual([{ tmdb_id: 1 }]);
   });
+
+  it("merge_guest fills the permanent profile's unset region and letterboxd_username from the guest", async () => {
+    const guest = await newGuest();
+    const user = await newUser();
+    await guest.client.from("profiles").update({ region: "GB", letterboxd_username: "guesty" }).eq("id", guest.id);
+
+    const { error } = await admin().rpc("merge_guest", { p_guest: guest.id, p_user: user.id });
+    expect(error).toBeNull();
+
+    const { data } = await admin().from("profiles").select("region,letterboxd_username").eq("id", user.id).single();
+    expect(data).toEqual({ region: "GB", letterboxd_username: "guesty" });
+  });
+
+  it("merge_guest keeps the permanent profile's own region and letterboxd_username", async () => {
+    const guest = await newGuest();
+    const user = await newUser();
+    await guest.client.from("profiles").update({ region: "GB", letterboxd_username: "guesty" }).eq("id", guest.id);
+    await user.client.from("profiles").update({ region: "CA", letterboxd_username: "mine" }).eq("id", user.id);
+
+    const { error } = await admin().rpc("merge_guest", { p_guest: guest.id, p_user: user.id });
+    expect(error).toBeNull();
+
+    const { data } = await admin().from("profiles").select("region,letterboxd_username").eq("id", user.id).single();
+    expect(data).toEqual({ region: "CA", letterboxd_username: "mine" });
+  });
 });
