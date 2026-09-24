@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +19,8 @@ export default defineConfig({
         test: {
           name: "unit",
           include: ["src/**/*.test.{ts,tsx}", "tests/unit/**/*.test.{ts,tsx}"],
+          // Feature contract tests need the local Supabase stack, so they run in the db project.
+          exclude: [...configDefaults.exclude, "src/features/**/*.contract.test.ts"],
           environment: "node",
           setupFiles: ["tests/setup/unit.ts"],
         },
@@ -27,7 +29,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "db",
-          include: ["tests/db/**/*.test.ts", "tests/contracts/**/*.test.ts"],
+          include: ["tests/db/**/*.test.ts", "tests/contracts/**/*.test.ts", "src/features/**/*.contract.test.ts"],
           environment: "node",
           globalSetup: ["tests/setup/db-global.ts"],
           setupFiles: ["tests/setup/db.ts"],
