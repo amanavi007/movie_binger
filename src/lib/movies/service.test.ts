@@ -23,54 +23,54 @@ describe("movie service", () => {
     const repo = memRepo();
     const tmdb = fakeTmdb();
     const svc = createMovieService({ repo, tmdb, omdb, now: () => NOW });
-    const [m] = await svc.getMovies([1002], "US");
-    expect(m).toMatchObject({ tmdbId: 1002, title: "Fixture Film 2", rtScore: "88%", genres: expect.any(Array) });
-    expect(repo.rows.get(1002)?.rt_score).toBe("88%");
+    const [m] = await svc.getMovies([90000002], "US");
+    expect(m).toMatchObject({ tmdbId: 90000002, title: "Fixture Film 2", rtScore: "88%", genres: expect.any(Array) });
+    expect(repo.rows.get(90000002)?.rt_score).toBe("88%");
     expect(tmdb.details).toHaveBeenCalledTimes(1);
   });
 
   it("serves fresh cache without calling TMDB", async () => {
-    const repo = memRepo([detailsToRow(fix(1001), daysAgo(1))]);
+    const repo = memRepo([detailsToRow(fix(90000001), daysAgo(1))]);
     const tmdb = fakeTmdb();
     const svc = createMovieService({ repo, tmdb, omdb, now: () => NOW });
-    await svc.getMovies([1001], "US");
+    await svc.getMovies([90000001], "US");
     expect(tmdb.details).not.toHaveBeenCalled();
   });
 
   it("refreshes when providers are older than 3 days but keeps the RT score without re-calling OMDB", async () => {
-    const row = { ...detailsToRow(fix(1001), daysAgo(1)), rt_score: "70%", providers_fetched_at: daysAgo(4).toISOString() };
+    const row = { ...detailsToRow(fix(90000001), daysAgo(1)), rt_score: "70%", providers_fetched_at: daysAgo(4).toISOString() };
     const repo = memRepo([row]);
     const tmdb = fakeTmdb();
     const localOmdb = { rtScore: vi.fn(async () => "99%") };
     const svc = createMovieService({ repo, tmdb, omdb: localOmdb, now: () => NOW });
-    const [m] = await svc.getMovies([1001], "US");
+    const [m] = await svc.getMovies([90000001], "US");
     expect(tmdb.details).toHaveBeenCalledTimes(1);
     expect(localOmdb.rtScore).not.toHaveBeenCalled();
     expect(m.rtScore).toBe("70%");
   });
 
   it("refreshes details older than 30 days", async () => {
-    const repo = memRepo([detailsToRow(fix(1001), daysAgo(31))]);
+    const repo = memRepo([detailsToRow(fix(90000001), daysAgo(31))]);
     const tmdb = fakeTmdb();
-    await createMovieService({ repo, tmdb, omdb, now: () => NOW }).getMovies([1001], "US");
+    await createMovieService({ repo, tmdb, omdb, now: () => NOW }).getMovies([90000001], "US");
     expect(tmdb.details).toHaveBeenCalledTimes(1);
   });
 
   it("serves stale cache when TMDB fails, and skips ids it cannot resolve", async () => {
-    const repo = memRepo([detailsToRow(fix(1001), daysAgo(90))]);
+    const repo = memRepo([detailsToRow(fix(90000001), daysAgo(90))]);
     const tmdb = { details: vi.fn(async () => { throw new Error("down"); }) };
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const out = await createMovieService({ repo, tmdb, omdb, now: () => NOW }).getMovies([1001, 1005], "US");
-    expect(out.map((m) => m.tmdbId)).toEqual([1001]);
+    const out = await createMovieService({ repo, tmdb, omdb, now: () => NOW }).getMovies([90000001, 90000005], "US");
+    expect(out.map((m) => m.tmdbId)).toEqual([90000001]);
     warn.mockRestore();
   });
 
   it("preserves input order, de-duplicates, and filters providers by region", async () => {
     const svc = createMovieService({ repo: memRepo(), tmdb: fakeTmdb(), omdb, now: () => NOW });
-    const out = await svc.getMovies([1003, 1001, 1003], "US");
-    expect(out.map((m) => m.tmdbId)).toEqual([1003, 1001]);
+    const out = await svc.getMovies([90000003, 90000001, 90000003], "US");
+    expect(out.map((m) => m.tmdbId)).toEqual([90000003, 90000001]);
     expect(out[1].providers).toEqual([{ name: "Fixflix", logoPath: "/fx.png", type: "stream" }]);
-    expect((await svc.getMovies([1001], "GB"))[0].providers).toEqual([]);
+    expect((await svc.getMovies([90000001], "GB"))[0].providers).toEqual([]);
   });
 
   it("getMovie returns null for unknown ids", async () => {

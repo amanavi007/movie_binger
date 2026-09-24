@@ -10,7 +10,7 @@ function watchProviders(i: number): Record<string, TmdbRegionProviders> {
 }
 
 export const fixtureMovies: TmdbDetails[] = Array.from({ length: 40 }, (_, i) => {
-  const id = 1001 + i;
+  const id = 90000001 + i;
   const g1 = GENRES[i % GENRES.length];
   const g2 = GENRES[(i + 3) % GENRES.length];
   return {

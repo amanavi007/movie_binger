@@ -28,11 +28,11 @@ describe("fallback recommend", () => {
   });
 
   it("returns count picks with reasons, excluding watched and excludeIds", async () => {
-    const rec = createFallbackRecommend({ tmdb, movies, taste: async () => profile([1001, 1009]) });
-    const out = await rec({ userIds: ["u"], mood: "funny", region: "US", count: 4, excludeIds: [1017] });
+    const rec = createFallbackRecommend({ tmdb, movies, taste: async () => profile([90000001, 90000009]) });
+    const out = await rec({ userIds: ["u"], mood: "funny", region: "US", count: 4, excludeIds: [90000017] });
     expect(out).toHaveLength(4);
     for (const r of out) {
-      expect([1001, 1009, 1017]).not.toContain(r.movie.tmdbId);
+      expect([90000001, 90000009, 90000017]).not.toContain(r.movie.tmdbId);
       expect(r.reason.length).toBeGreaterThan(0);
       expect(r.source).toBe("fallback");
     }
@@ -49,11 +49,11 @@ describe("fallback recommend", () => {
   });
 
   it("merges exclusions across all users in a room", async () => {
-    const taste = vi.fn(async (id: string) => profile(id === "a" ? [1001] : [1002]));
+    const taste = vi.fn(async (id: string) => profile(id === "a" ? [90000001] : [90000002]));
     const rec = createFallbackRecommend({ tmdb, movies, taste });
     const out = await rec({ userIds: ["a", "b"], mood: "chill", region: "US", count: 30 });
     expect(taste).toHaveBeenCalledTimes(2);
-    expect(out.map((r) => r.movie.tmdbId)).not.toContain(1001);
-    expect(out.map((r) => r.movie.tmdbId)).not.toContain(1002);
+    expect(out.map((r) => r.movie.tmdbId)).not.toContain(90000001);
+    expect(out.map((r) => r.movie.tmdbId)).not.toContain(90000002);
   });
 });

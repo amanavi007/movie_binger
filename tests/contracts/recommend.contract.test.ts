@@ -5,14 +5,14 @@ import { admin, newUser } from "../db/helpers";
 describe("contract: recommend", () => {
   it("returns at most count well-formed picks, never watched or excluded", async () => {
     const u = await newUser();
-    await admin().from("watches").insert({ user_id: u.id, tmdb_id: 1001, watched_at: "2026-09-01" });
-    const out = await registry.recommend({ userIds: [u.id], mood: "chill", region: "US", count: 5, excludeIds: [1002] });
+    await admin().from("watches").insert({ user_id: u.id, tmdb_id: 90000001, watched_at: "2026-09-01" });
+    const out = await registry.recommend({ userIds: [u.id], mood: "chill", region: "US", count: 5, excludeIds: [90000002] });
     expect(out.length).toBeGreaterThan(0);
     expect(out.length).toBeLessThanOrEqual(5);
     const ids = out.map((r) => r.movie.tmdbId);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).not.toContain(1001);
-    expect(ids).not.toContain(1002);
+    expect(ids).not.toContain(90000001);
+    expect(ids).not.toContain(90000002);
     for (const r of out) {
       expect(r.movie.title).toBeTruthy();
       expect(r.reason.trim().length).toBeGreaterThan(0);
@@ -34,8 +34,8 @@ describe("contract: recommend", () => {
   it("excludes anything any room member has watched", async () => {
     const a = await newUser();
     const b = await newUser();
-    await admin().from("watches").insert({ user_id: b.id, tmdb_id: 1003, watched_at: "2026-09-01" });
+    await admin().from("watches").insert({ user_id: b.id, tmdb_id: 90000003, watched_at: "2026-09-01" });
     const out = await registry.recommend({ userIds: [a.id, b.id], mood: "chill", region: "US", count: 20 });
-    expect(out.map((r) => r.movie.tmdbId)).not.toContain(1003);
+    expect(out.map((r) => r.movie.tmdbId)).not.toContain(90000003);
   });
 });
