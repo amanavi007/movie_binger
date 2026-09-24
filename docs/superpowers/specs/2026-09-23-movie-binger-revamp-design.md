@@ -40,8 +40,12 @@ The work is split so that one agent builds the shared foundation (Wave 0), then 
 
 **Environment variables:**
 - `TMDB_API_KEY`, `OMDB_API_KEY`
+- `TMDB_BASE_URL` (optional, for tests)
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-- `ANTHROPIC_API_KEY`
+- `APP_SECRET`
+- `SUPABASE_AUTH_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_GOOGLE_SECRET`
+- `SUPABASE_AUTH_DISCORD_CLIENT_ID`, `SUPABASE_AUTH_DISCORD_SECRET`
+- `ANTHROPIC_API_KEY`, `RECOMMENDER_MODEL`
 - `TRAKT_CLIENT_ID`, `TRAKT_CLIENT_SECRET`
 - `SIMKL_CLIENT_ID`, `SIMKL_CLIENT_SECRET`
 - `CRON_SECRET`
@@ -139,7 +143,14 @@ tests/contracts/                     W0           (tests every implementation mu
 ### Rules for parallel agents
 
 1. An agent writes only inside its own `features/<name>/`, its own `app/` routes and its own `app/api/<name>/` folder.
-2. Frozen paths (`ui/`, `lib/`, `supabase/migrations/`, `tests/contracts/`) are read-only in Wave 1. If an agent needs a change there, it writes a **Contract Change Request** in its final report instead of editing the file. The Wave 2 integrator applies these requests.
+2. Frozen paths are read-only in Wave 1:
+   - `src/lib/**`, `src/ui/**`, `src/shell/**`
+   - `src/app/layout.tsx`, `src/app/globals.css`, `src/app/auth/**`, `src/app/manifest.ts`, `src/app/icons/**`, `src/app/apple-icon.tsx`, `src/app/offline/**`, `src/app/dev/**`
+   - `src/proxy.ts`, `public/sw.js`
+   - `supabase/**`, `tests/contracts/**`, `tests/fixtures/**`, `tests/setup/**`
+   - `eslint.config.mjs`, `vitest.config.mts`, `playwright.config.ts`, `.github/**`, `scripts/check-frozen.sh`
+
+   If an agent needs a change there, it writes a **Contract Change Request** in its final report instead of editing the file. The Wave 2 integrator applies these requests.
 3. Features talk to each other only through `lib/contracts`. Importing directly from another feature's folder is not allowed, and an ESLint `no-restricted-imports` rule, added in Wave 0, enforces this.
 4. Each agent works in its own git worktree on the branch `revamp/w1-<name>`. It merges to `revamp/main` only after its own tests and the contract tests pass.
 
@@ -187,7 +198,7 @@ sync_outbox(id uuid pk, user_id uuid, provider sync_source, action outbox_action
 rooms(id uuid pk, code char(4) not null, host_id uuid not null, settings jsonb not null,
       status room_status not null default 'lobby', winner_tmdb_id int,
       created_at timestamptz default now(), expires_at timestamptz default now() + interval '24 hours')
-      -- unique index on (code) where status <> 'decided' and expires_at > now()
+      -- unique (code) where status <> 'decided'; expired rooms are removed by the hourly cleanup job, not this index
 room_members(room_id uuid, user_id uuid, nickname text not null,
              joined_at timestamptz default now(), primary key (room_id, user_id))
 room_deck(room_id uuid, position int, tmdb_id int, reason text, primary key (room_id, position))
@@ -296,6 +307,7 @@ These let every Wave 1 agent run the app end to end from day one.
 | `getTasteProfile` | A basic version that aggregates `ratings` joined with `movies` | W1-companion |
 | `recommend` | Today's mood → genre TMDB discover logic, ported and typed, with `source: 'fallback'` | W1-recommender |
 | `emitLibraryEvent` | Inserts one `sync_outbox` row for each *active* connection whose provider ≠ `source` | Final as written |
+| `LibraryActions` | A placeholder component covering watchlist add/remove only | W1-companion |
 
 The companion feature calls `emitLibraryEvent`; the integrations feature consumes the outbox. `lib/contracts/registry.ts` wires each interface to its current implementation. During Wave 1, an agent points the registry at its own implementation only on its local branch, for testing, and records the swap as a Contract Change Request. The Wave 2 integrator applies the swaps on `revamp/main`.
 
