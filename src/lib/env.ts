@@ -19,4 +19,12 @@ export const env = {
   tmdbBaseUrl: () => process.env.TMDB_BASE_URL || "https://api.themoviedb.org/3",
   omdbKey: () => process.env.OMDB_API_KEY || undefined,
   appSecret: () => required("APP_SECRET", process.env.APP_SECRET),
+  cronSecret: () => required("CRON_SECRET", process.env.CRON_SECRET),
+  tokenEncryptionKey: () => required("TOKEN_ENCRYPTION_KEY", process.env.TOKEN_ENCRYPTION_KEY),
+  anthropicKey: () => required("ANTHROPIC_API_KEY", process.env.ANTHROPIC_API_KEY),
+  recommenderModel: () => process.env.RECOMMENDER_MODEL || "claude-opus-5",
+  traktClientId: () => required("TRAKT_CLIENT_ID", process.env.TRAKT_CLIENT_ID),
+  traktClientSecret: () => required("TRAKT_CLIENT_SECRET", process.env.TRAKT_CLIENT_SECRET),
+  simklClientId: () => required("SIMKL_CLIENT_ID", process.env.SIMKL_CLIENT_ID),
+  simklClientSecret: () => required("SIMKL_CLIENT_SECRET", process.env.SIMKL_CLIENT_SECRET),
 };
