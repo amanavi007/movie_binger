@@ -1,0 +1,41 @@
+name: CI
+on:
+  push:
+    branches: [main, "revamp/**"]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - name: Frozen paths untouched (Wave 1 branches)
+        if: startsWith(github.head_ref, 'revamp/w1-')
+        run: scripts/check-frozen.sh origin/${{ github.base_ref }}
+
+  db-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - run: npm ci
+      - run: supabase start
+      - name: Generated types are current
+        run: npm run db:types && git diff --exit-code src/lib/supabase/database.types.ts
+      - run: npm run test:db
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:e2e
+        env: { CI: "1" }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: playwright-report }
