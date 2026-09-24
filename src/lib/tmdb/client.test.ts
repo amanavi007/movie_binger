@@ -40,4 +40,19 @@ describe("createTmdb", () => {
     await expect(tmdb.trending()).rejects.toMatchObject({ status: 500 });
     expect(fetch).toHaveBeenCalledTimes(4);
   });
+
+  it("passes an 8s AbortSignal.timeout to each fetch, and retries a timeout like a network error", async () => {
+    const sleep = vi.fn<(ms: number) => Promise<void>>(async () => {});
+    const fetch = vi.fn<typeof globalThis.fetch>()
+      .mockRejectedValueOnce(new DOMException("The operation timed out.", "TimeoutError"))
+      .mockResolvedValueOnce(ok({ id: 1, title: "A", genres: [] }));
+    const tmdb = createTmdb({ apiKey: "K", baseUrl: "http://t/3", fetch, sleep });
+    await expect(tmdb.details(1)).resolves.toMatchObject({ id: 1 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledTimes(1);
+    for (const call of fetch.mock.calls) {
+      const init = call[1] as RequestInit;
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+    }
+  });
 });

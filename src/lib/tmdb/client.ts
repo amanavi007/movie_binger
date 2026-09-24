@@ -26,11 +26,11 @@ export function createTmdb(deps: Deps) {
     for (let attempt = 0; ; attempt++) {
       let status = 0;
       try {
-        const res = await doFetch(`${base}${path}?${qs}`);
+        const res = await doFetch(`${base}${path}?${qs}`, { signal: AbortSignal.timeout(8000) });
         if (res.ok) return (await res.json()) as T;
         status = res.status;
       } catch {
-        status = 0; // network error
+        status = 0; // network error, including a request timeout
       }
       const retryable = status === 0 || status === 429 || status >= 500;
       if (!retryable || attempt >= MAX_RETRIES) throw new TmdbError(status, path);

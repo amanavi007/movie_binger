@@ -1,6 +1,6 @@
 // Movie Binger service worker: caches the app shell and static assets, plus an offline fallback.
 // Never caches /api or Supabase traffic (spec §3a).
-const CACHE = "mb-shell-v1";
+const CACHE = "mb-shell-v2";
 const PRECACHE = ["/offline"];
 
 self.addEventListener("install", (event) => {
@@ -21,7 +21,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   if (req.mode === "navigate") {
-    event.respondWith(fetch(req).catch(() => caches.match("/offline")));
+    event.respondWith(
+      fetch(req).catch(() =>
+        caches.match("/offline").then((res) => res ?? new Response("Offline", { status: 503 })),
+      ),
+    );
     return;
   }
   if (url.origin === self.location.origin && url.pathname.startsWith("/_next/static/")) {

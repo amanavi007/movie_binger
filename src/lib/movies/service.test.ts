@@ -79,4 +79,24 @@ describe("movie service", () => {
     expect(await createMovieService({ repo: memRepo(), tmdb, omdb, now: () => NOW }).getMovie(5, "US")).toBeNull();
     warn.mockRestore();
   });
+
+  it("limits concurrent TMDB detail fetches to 6 in-flight", async () => {
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const tmdb = {
+      details: vi.fn(async (id: number) => {
+        inFlight++;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((r) => setTimeout(r, 10));
+        inFlight--;
+        return fix(id);
+      }),
+    };
+    const ids = fixtureMovies.slice(0, 20).map((m) => m.id);
+    const svc = createMovieService({ repo: memRepo(), tmdb, omdb, now: () => NOW });
+    const out = await svc.getMovies(ids, "US");
+    expect(out).toHaveLength(20);
+    expect(tmdb.details).toHaveBeenCalledTimes(20);
+    expect(maxInFlight).toBe(6);
+  });
 });

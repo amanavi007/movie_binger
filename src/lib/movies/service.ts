@@ -13,6 +13,22 @@ const DAY = 86_400_000;
 export const DETAILS_TTL = 30 * DAY;
 export const PROVIDERS_TTL = 3 * DAY;
 
+// Small in-file concurrency limiter so a big getMovies() call doesn't fan out unbounded TMDB
+// requests. No dependency: a fixed pool of workers pulls the next index off a shared cursor.
+const MAX_REFRESH_CONCURRENCY = 6;
+
+async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    for (let i = next++; i < items.length; i = next++) {
+      results[i] = await fn(items[i]);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 const stringList = (j: Json | null): string[] =>
   Array.isArray(j) ? j.filter((x): x is string => typeof x === "string") : [];
 
@@ -53,8 +69,10 @@ export function createMovieService({ repo, tmdb, omdb, now = () => new Date() }:
       return !r || age(r.details_fetched_at, t) > DETAILS_TTL || age(r.providers_fetched_at, t) > PROVIDERS_TTL;
     });
 
-    const refreshed = await Promise.all(
-      toRefresh.map(async (id): Promise<MovieRow | null> => {
+    const refreshed = await mapWithConcurrency(
+      toRefresh,
+      MAX_REFRESH_CONCURRENCY,
+      async (id): Promise<MovieRow | null> => {
         try {
           const prev = cached.get(id);
           const row = detailsToRow(await tmdb.details(id), now());
@@ -70,7 +88,7 @@ export function createMovieService({ repo, tmdb, omdb, now = () => new Date() }:
           console.warn(`movies: refresh failed for ${id}; using cache if present`, e);
           return null;
         }
-      }),
+      },
     );
 
     const good = refreshed.filter((r): r is MovieRow => r !== null);

@@ -20,7 +20,10 @@ export function LibraryActions({ tmdbId }: { tmdbId: number }) {
 
   async function toggle() {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) {
+      show({ kind: "error", message: "Still setting up your session — try again in a second." });
+      return;
+    }
     const { error } = saved
       ? await supabase.from("watchlist").delete().eq("user_id", user.id).eq("tmdb_id", tmdbId)
       : await supabase.from("watchlist").insert({ user_id: user.id, tmdb_id: tmdbId });
