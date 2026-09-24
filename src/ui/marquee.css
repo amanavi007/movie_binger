@@ -1,0 +1,63 @@
+.marquee-frame {
+  position: relative;
+  border: 3px solid var(--color-bulb);
+  border-radius: 10px;
+  padding: 18px 22px;
+  background: rgba(11, 10, 13, 0.82);
+  box-shadow: 0 0 0 6px var(--color-ink), 0 0 0 8px rgb(232 176 74 / 0.35), 0 0 60px rgb(255 138 61 / 0.25);
+  text-align: center;
+}
+.marquee-frame::before {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border: 6px dotted var(--color-bulb);
+  border-radius: 14px;
+  filter: drop-shadow(0 0 4px var(--color-neon));
+  animation: bulb-chase 1.6s steps(2) infinite;
+  pointer-events: none;
+}
+[data-celebrate="true"] .marquee-frame::before { animation-duration: 0.5s; }
+.marquee-title {
+  font-family: var(--font-marquee);
+  color: var(--color-neon);
+  letter-spacing: 0.04em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px #ff8a3d, 0 0 28px rgb(255 61 61 / 0.55);
+}
+.marquee-label {
+  font-family: var(--font-marquee);
+  color: var(--color-neon-red);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+[data-animate="true"] .marquee-frame { animation: flicker-on 900ms var(--ease-projector) both; }
+.marquee-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.marquee-confetti > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-bulb);
+  box-shadow: 0 0 8px var(--color-neon);
+  animation: confetti 1.4s var(--ease-projector) forwards;
+}
+@keyframes bulb-chase { 50% { opacity: 0.45; } }
+@keyframes flicker-on {
+  0% { opacity: 0; filter: brightness(0.3); }
+  20% { opacity: 1; filter: brightness(1.4); }
+  28% { opacity: 0.4; }
+  40%, 100% { opacity: 1; filter: none; }
+}
+@keyframes confetti {
+  from { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 0; }
+}

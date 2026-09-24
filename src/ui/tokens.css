@@ -1,0 +1,49 @@
+@theme {
+  --color-ink: #0b0a0d;
+  --color-ink-2: #141217;
+  --color-ink-3: #1d1a21;
+  --color-paper: #f3e9da;
+  --color-amber: #d9b27c;
+  --color-amber-bright: #f0c890;
+  --color-neon: #ffcf6b;
+  --color-neon-red: #ff5a4f;
+  --color-bulb: #e8b04a;
+  --color-danger: #e5484d;
+
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-marquee: var(--font-bebas), Impact, sans-serif;
+
+  --ease-projector: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --radius-card: 14px;
+}
+
+:root {
+  --dur-fast: 180ms;
+  --dur-med: 400ms;
+  --dur-slow: 700ms;
+  --beam-opacity: 0.16;
+}
+:root[data-reveal="true"] {
+  --beam-opacity: 0.34;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 1%); }
+  50% { transform: translate(1%, -2%); }
+  75% { transform: translate(2%, 2%); }
+}
