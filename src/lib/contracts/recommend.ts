@@ -4,7 +4,10 @@ export type Mood = "chill" | "intense" | "funny" | "emotional" | "surprise";
 export const MOODS: readonly Mood[] = ["chill", "intense", "funny", "emotional", "surprise"];
 
 export type RecommendRequest = {
-  /** 1 for solo, N for a room */
+  /**
+   * 1 for solo, N for a room.
+   * These IDs MUST be derived server-side (the session user, or room members read under RLS), never taken from request input: implementations read with the service role.
+   */
   userIds: string[];
   /** at least one of mood / vibeText is required */
   mood?: Mood;
@@ -22,4 +25,7 @@ export type RecommendRequest = {
 
 export type Recommendation = { movie: Movie; reason: string; source: "llm" | "fallback" };
 
+/**
+ * `req.userIds` MUST be derived server-side (the session user, or room members read under RLS), never taken from request input: implementations read with the service role.
+ */
 export type Recommend = (req: RecommendRequest) => Promise<Recommendation[]>;

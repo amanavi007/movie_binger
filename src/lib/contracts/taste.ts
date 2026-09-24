@@ -10,8 +10,14 @@ export type TasteProfile = {
   loved: number[];
   /** tmdbIds rated <= 2, most recent first, max 25 */
   disliked: number[];
-  /** every film watched, from any source (rated films count as watched) */
+  /**
+   * every film watched, from any source (rated films count as watched).
+   * A Set, so not JSON-serializable: convert (e.g. `[...watched]`) before returning it from a route.
+   */
   watched: Set<number>;
 };
 
+/**
+ * `userId` MUST be derived server-side (the session user, or room members read under RLS), never taken from request input: implementations read with the service role.
+ */
 export type GetTasteProfile = (userId: string) => Promise<TasteProfile>;
