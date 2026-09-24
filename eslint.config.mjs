@@ -10,7 +10,7 @@ const featureBoundaries = FEATURES.map((name) => ({
   rules: {
     "no-restricted-imports": ["error", {
       patterns: [{
-        group: ["@/features/*", `!@/features/${name}`, `!@/features/${name}/**`, "**/features/*"],
+        group: ["@/features/*", "**/features/*", `!@/features/${name}`, `!@/features/${name}/**`],
         message: "Features may not import each other. Go through @/lib/contracts.",
       }],
     }],

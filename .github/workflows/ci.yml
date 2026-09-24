@@ -17,8 +17,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - name: Frozen paths untouched (Wave 1 branches)
-        if: startsWith(github.head_ref, 'revamp/w1-')
-        run: scripts/check-frozen.sh origin/${{ github.base_ref }}
+        if: startsWith(github.head_ref || github.ref_name, 'revamp/w1-')
+        run: scripts/check-frozen.sh origin/${{ github.base_ref || 'revamp/main' }}
 
   db-e2e:
     runs-on: ubuntu-latest
