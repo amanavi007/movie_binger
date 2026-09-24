@@ -372,7 +372,7 @@ export default function setup() {
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = vars.ANON_KEY ?? vars.PUBLISHABLE_KEY;
   process.env.SUPABASE_SERVICE_ROLE_KEY = vars.SERVICE_ROLE_KEY ?? vars.SECRET_KEY;
   process.env.SUPABASE_DB_URL = vars.DB_URL;
-  process.env.APP_SECRET ??= "test-app-secret-test-app-secret-1234";
+  process.env.APP_SECRET ??= randomBytes(32).toString("hex"); // from node:crypto
 }
 ```
 
@@ -1129,7 +1129,7 @@ create extension if not exists pg_net;
 create table private.app_config (key text primary key, value text not null);
 insert into private.app_config (key, value) values
   ('app_url', 'http://host.docker.internal:3000'),
-  ('cron_secret', 'local-dev-cron-secret');
+  ('cron_secret', encode(extensions.gen_random_bytes(32), 'hex'));
 
 create function private.call_app(p_path text) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -3042,7 +3042,7 @@ Flow: a guest clicks "Sign in with Google". `/auth/sign-in` sets the signed `mb_
 import { describe, expect, it } from "vitest";
 import { signGuest, verifyGuest } from "./guest-cookie";
 
-const S = "secret-secret-secret-secret-1234";
+const S = randomBytes(32).toString("hex"); // from node:crypto
 describe("guest cookie", () => {
   it("round-trips", () => {
     expect(verifyGuest(signGuest("abc-123", S), S)).toBe("abc-123");
@@ -3050,7 +3050,7 @@ describe("guest cookie", () => {
   it("rejects tampering, wrong secret, and junk", () => {
     const v = signGuest("abc-123", S);
     expect(verifyGuest(v.replace("abc", "xyz"), S)).toBeNull();
-    expect(verifyGuest(v, "other-secret-other-secret-00000")).toBeNull();
+    expect(verifyGuest(v, randomBytes(32).toString("hex"))).toBeNull();
     expect(verifyGuest("nope", S)).toBeNull();
     expect(verifyGuest(undefined, S)).toBeNull();
   });
@@ -5070,7 +5070,7 @@ export default defineConfig({
         TMDB_API_KEY: "e2e",
         TMDB_BASE_URL: "http://localhost:4010/3",
         OMDB_API_KEY: "",
-        APP_SECRET: "e2e-app-secret-e2e-app-secret-1234",
+        APP_SECRET: process.env.APP_SECRET ?? randomBytes(32).toString("hex"),
       },
     },
   ],

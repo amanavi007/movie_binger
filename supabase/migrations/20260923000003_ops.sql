@@ -7,7 +7,7 @@ create extension if not exists pg_net;
 create table private.app_config (key text primary key, value text not null);
 insert into private.app_config (key, value) values
   ('app_url', 'http://host.docker.internal:3000'),
-  ('cron_secret', 'local-dev-cron-secret');
+  ('cron_secret', encode(extensions.gen_random_bytes(32), 'hex'));  -- random per environment; replace with the real CRON_SECRET
 
 create function private.call_app(p_path text) returns void
 language plpgsql security definer set search_path = '' as $$

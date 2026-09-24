@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { execSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 
 function supabaseEnv(): Record<string, string> {
   const out = execSync("supabase status -o env", { encoding: "utf8" });
@@ -39,7 +40,7 @@ export default defineConfig({
         TMDB_API_KEY: "e2e",
         TMDB_BASE_URL: "http://localhost:4010/3",
         OMDB_API_KEY: "",
-        APP_SECRET: "e2e-app-secret-e2e-app-secret-1234",
+        APP_SECRET: process.env.APP_SECRET ?? randomBytes(32).toString("hex"),
       },
     },
   ],

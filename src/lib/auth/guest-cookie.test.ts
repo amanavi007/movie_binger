@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { randomBytes } from "node:crypto";
 import { signGuest, verifyGuest } from "./guest-cookie";
 
-const S = "secret-secret-secret-secret-1234";
+const S = randomBytes(32).toString("hex");
+const OTHER = randomBytes(32).toString("hex");
 const NOW = 1_700_000_000_000;
 
 describe("guest cookie", () => {
@@ -22,7 +24,7 @@ describe("guest cookie", () => {
 
   it("rejects the wrong secret", () => {
     const v = signGuest("abc-123", S, NOW);
-    expect(verifyGuest(v, "other-secret-other-secret-00000", NOW)).toBeNull();
+    expect(verifyGuest(v, OTHER, NOW)).toBeNull();
   });
 
   it("rejects junk and undefined", () => {
