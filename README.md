@@ -97,8 +97,8 @@ The codebase is split into five independently owned features under `src/features
 `companion`, `integrations`, `recommender` and `rooms`. Each Wave 1 agent works in its own git
 worktree, on its own branch (`revamp/w1-<name>`), and writes only inside its own `features/<name>/`,
 its own `app/` routes and its own `app/api/<name>/` folder. Features talk to each other only
-through `src/lib/contracts` — an ESLint `no-restricted-imports` rule fails the build if a feature
-imports another feature directly.
+through `src/lib/contracts` — an ESLint `import/no-restricted-paths` rule fails the build if a
+feature (or one of its app routes) imports another feature directly, by alias or relative path.
 
 **Frozen paths.** Everything Wave 0 built is frozen for Wave 1 and read-only: `src/lib/**`,
 `src/ui/**`, `src/shell/**`, `src/app/layout.tsx`, `src/app/globals.css`, `src/app/auth/**`,
