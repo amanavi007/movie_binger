@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { registry } from "@/lib/contracts/registry";
+import { admin, newUser } from "../db/helpers";
+
+describe("contract: getTasteProfile", () => {
+  it("reflects ratings and watches", async () => {
+    const u = await newUser();
+    await admin().from("ratings").insert([
+      { user_id: u.id, tmdb_id: 1001, rating: 5 },
+      { user_id: u.id, tmdb_id: 1002, rating: 1.5 },
+    ]);
+    await admin().from("watches").insert({ user_id: u.id, tmdb_id: 1003, watched_at: "2026-09-01" });
+    const p = await registry.getTasteProfile(u.id);
+    expect(p.userId).toBe(u.id);
+    expect(p.ratedCount).toBe(2);
+    expect(p.loved).toContain(1001);
+    expect(p.disliked).toContain(1002);
+    for (const id of [1001, 1002, 1003]) expect(p.watched.has(id)).toBe(true);
+    for (const w of [...p.topGenres, ...p.topKeywords, ...p.topPeople]) {
+      expect(w.weight).toBeGreaterThanOrEqual(-1);
+      expect(w.weight).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("returns an empty profile for a new user", async () => {
+    const u = await newUser();
+    const p = await registry.getTasteProfile(u.id);
+    expect(p).toMatchObject({ ratedCount: 0, loved: [], disliked: [] });
+    expect(p.watched.size).toBe(0);
+  });
+});
