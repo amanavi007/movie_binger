@@ -111,9 +111,32 @@ imports another feature directly.
 path; CI runs it against the base branch on every `revamp/w1-*` pull request.
 
 If a Wave 1 agent needs a change to a frozen path, it doesn't edit the file — it appends a row to
-[`docs/superpowers/wave1-contract-change-requests.md`](docs/superpowers/wave1-contract-change-requests.md)
-on its own branch instead. The Wave 2 integrator reviews and applies these requests on
-`revamp/main`.
+its own feature's Contract Change Request log, `docs/superpowers/ccr/<feature>.md` (for example
+[`docs/superpowers/ccr/rooms.md`](docs/superpowers/ccr/rooms.md)), on its own branch instead. One
+file per feature keeps the five Wave 1 branches from conflicting. The Wave 2 integrator reviews and
+applies these requests on `revamp/main`. The CCR logs are deliberately not frozen.
+
+### How Wave 1 runs the contract suites
+
+The cross-feature contracts in `src/lib/contracts` each have a reusable test suite in
+`tests/contracts/`: `describeTasteContract`, `describeRecommendContract` and
+`describeEmitContract`. Each takes a function that returns the implementation under test. The
+`tests/contracts/*.contract.test.ts` files run them against whatever `registry` currently wires up.
+
+A feature that implements a contract proves it by running the same suite against its own
+implementation, in a file named `src/features/<name>/**/*.contract.test.ts`:
+
+```ts
+// src/features/recommender/recommend.contract.test.ts
+import { describeRecommendContract } from "../../../tests/contracts/recommend.contract";
+import { createRecommend } from "./recommend";
+
+describeRecommendContract(() => createRecommend(/* real deps */));
+```
+
+These files run in the `db` Vitest project (`npm run test:db`, with `supabase start` running) and
+are excluded from the unit project. Import the suites by relative path: there's no `@contracts`
+alias, because `tsconfig.json` would need it too.
 
 ## Production notes
 
